@@ -7,7 +7,7 @@ import os
 import sys
 import qrcode
 from io import BytesIO
-from server import start_server, stop_server
+from server import start_server, stop_server, get_wifi_ssid
 
 class FileShareApp(QMainWindow):
     def __init__(self):
@@ -20,7 +20,7 @@ class FileShareApp(QMainWindow):
     def initUI(self):
         """初始化用户界面"""
         self.setWindowTitle("局域网文件分享工具")
-        self.setGeometry(100, 100, 550, 550)
+        self.setGeometry(100, 100, 550, 580)
         
         # 设置现代化样式
         self.setStyleSheet(self.get_stylesheet())
@@ -81,6 +81,20 @@ class FileShareApp(QMainWindow):
         self.qr_label.setObjectName("qrLabel")
         self.qr_label.setMinimumHeight(200)
         share_layout.addWidget(self.qr_label)
+        
+        # WiFi 名称
+        self.wifi_label = QLabel("当前 WiFi：")
+        self.wifi_label.setObjectName("wifiLabel")
+        share_layout.addWidget(self.wifi_label)
+        
+        self.wifi_display = QTextEdit()
+        self.wifi_display.setObjectName("wifiDisplay")
+        self.wifi_display.setReadOnly(True)
+        self.wifi_display.setMinimumHeight(40)
+        share_layout.addWidget(self.wifi_display)
+        
+        # 显示 WiFi 名称
+        self.update_wifi_info()
         
         # 分享链接
         self.url_label = QLabel("分享链接：")
@@ -265,7 +279,7 @@ class FileShareApp(QMainWindow):
         }
         
         /* 标签样式 */
-        #urlLabel {
+        #urlLabel, #wifiLabel {
             font-size: 14px;
             font-weight: 500;
             color: #495057;
@@ -392,6 +406,11 @@ class FileShareApp(QMainWindow):
             clipboard = QApplication.clipboard()
             clipboard.setText(self.share_url)
             self.file_info.setPlainText("链接已复制到剪贴板")
+    
+    def update_wifi_info(self):
+        """更新 WiFi 信息"""
+        wifi_name = get_wifi_ssid()
+        self.wifi_display.setPlainText(wifi_name)
     
     def clear_all(self):
         """清空所有信息"""

@@ -29,6 +29,28 @@ def get_local_ip():
     except:
         return '127.0.0.1'
 
+def get_wifi_ssid():
+    """获取当前连接的 WiFi 名称"""
+    try:
+        import subprocess
+        # 执行 netsh 命令获取 WiFi 信息
+        output = subprocess.check_output(['netsh', 'wlan', 'show', 'interfaces'], 
+                                       shell=True, stderr=subprocess.STDOUT)
+        # 解码输出，使用 GBK 编码（Windows 命令行默认编码）
+        output = output.decode('gbk', errors='ignore')
+        # 解析输出获取 SSID
+        for line in output.split('\n'):
+            line = line.strip()
+            if line.startswith('SSID'):
+                ssid = line.split(':', 1)[1].strip()
+                if ssid:
+                    return ssid
+        return "未连接到 WiFi"
+    except Exception as e:
+        # 详细错误信息，仅在调试时使用
+        # print(f"获取 WiFi 信息失败: {str(e)}")
+        return "无法获取 WiFi 信息"
+
 def start_server(file_path_, port=5000):
     """启动 HTTP 服务"""
     global file_path
